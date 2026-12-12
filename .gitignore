@@ -1,0 +1,24 @@
+# Paper di riferimento (esclusi per copyright)
+Papers/
+
+# MATLAB
+*.asv
+*.m~
+*.mex*
+
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.synctex.gz
+*.toc
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

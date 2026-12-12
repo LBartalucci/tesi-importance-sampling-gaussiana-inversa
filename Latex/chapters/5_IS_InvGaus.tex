@@ -1,0 +1,96 @@
+\chapter{Applicazione dell'Importance Sampling alla Gaussiana Inversa in scenari estremi}
+\label{cap:IS_invGauss}
+
+In questo capitolo si analizza l'efficacia dell'importance sampling applicato alla distribuzione gaussiana inversa, considerando valori progressivamente decrescenti del parametro $\lambda$ e confrontando le prestazioni ottenute con quelle del campionamento standard.
+
+L'analisi si concentra in particolare sui casi in cui il parametro $\lambda$ assume valori estremamente piccoli, per i quali la varianza della distribuzione tende a infinito, dando origine a una coda molto pesante.
+In questi scenari critici, si andrà a misurare la qualità delle stime di media e deviazione standard ottenute tramite campionamento standard e importance sampling, valutando l'errore relativo rispetto ai valori teorici. Nel caso dell’importance sampling, verrà inoltre analizzato l'Effective Sample Size per quantificare la distorsione introdotta dai pesi in queste configurazioni estreme. 
+Questi ultimi ricoprono infatti, insieme ai campioni, un ruolo centrale nell'analisi, in quanto direttamente influenzati dal decrescere di $\lambda$ e quindi soggetti a problemi di stabilità numerica.
+
+Dopo aver introdotto le principali difficoltà incontrate nelle stime in presenza di code pesanti, viene presentata l'implementazione dell'analisi in ambiente MATLAB e si illustrano gli accorgimenti adottati per garantire la stabilità numerica e l'efficienza computazionale. Infine, vengono riportati e discussi i risultati ottenuti, con particolare attenzione al confronto tra campionamento standard e importance sampling.
+
+\section{Stime in presenza di code pesanti}
+
+Come discusso nel capitolo precedente, quando il parametro $\lambda$ tende a zero la distribuzione gaussiana inversa diventa progressivamente più asimmetrica e presenta una coda sempre più pesante, come evidenziato dal fatto che la varianza diverge a infinito. 
+
+In queste configurazioni una parte significativa dell'informazione è concentrata in regioni della distribuzione osservate con probabilità estremamente ridotta, rendendo difficile ottenere stime affidabili anche al crescere del numero di campioni. Di conseguenza, il metodo standard richiede un numero molto elevato di osservazioni per fornire previsioni accurate, e questo porta ad un aumento significativo dei costi computazionali e della memoria necessaria. Allo stesso tempo, una descrizione accurata di queste casistiche è fondamentale in molte applicazioni nelle quali gli eventi estremi possono influenzare in modo determinante il comportamento complessivo del sistema. Trascurare o sottostimare il contributo di tali osservazioni porta a risultati distorti e modelli fragili, incapaci di fornire previsioni affidabili proprio negli scenari più critici.
+
+Alla luce di queste considerazioni, l'obiettivo dell'analisi consiste nell'individuare i valori critici del parametro $\lambda$ oltre i quali il campionamento standard smette di fornire stime affidabili, valutando se l'importance sampling consente di spingersi oltre mantenendo una buona qualità delle stime.
+
+\section{Implementazione MATLAB}
+
+Quando il parametro $\lambda$ assume valori molto piccoli il metodo delle due radici genera coppie di soluzioni molto distanti tra loro e il meccanismo di selezione tende a scegliere quasi esclusivamente la radice più piccola. Quest'ultima, tuttavia, non è rappresentativa delle regioni di coda della distribuzione, quindi le stime ottenute risultano spesso distorte e poco accurate. Per ovviare a questo problema, si utilizza l'importance sampling per bilanciare artificialmente la probabilità di selezione delle due radici, correggendo poi il bias attraverso i pesi.
+
+Il codice esegue quattro simulazioni, fissando $\mu = 1$ e considerando diversi valori di $\lambda$, nelle quali genera $N$ campioni utilizzando l'algoritmo visto nel capitolo precedente con due diverse modalità di scelta delle radici. Nel primo caso, la selezione avviene secondo la probabilità standard $\frac{\mu}{\mu + x_1}$, mentre nel secondo la scelta tra le due radici viene resa equiprobabile e corretta successivamente tramite pesi.
+
+\noindent Per ciascun approccio vengono stimate media e deviazione standard campionarie e confrontate con i corrispondenti valori teorici, valutando l'errore relativo delle stime e il tempo di esecuzione. Nel caso dell’Importance Sampling, il calcolo tiene inoltre conto dei pesi normalizzati e viene calcolato anche l'Effective Sample Size.
+
+\lstinputlisting[caption={Codice MATLAB della simulazione}, label={lst:IG_ImpSamp}, aboveskip=20pt, belowskip=20pt]{code/IG_ImpSamp.m}
+Nel codice, le funzioni \texttt{standard\_method} e \texttt{importance\_method} si occupano della generazione dei campioni e dei pesi secondo i due approcci considerati, mentre \texttt{standard\_statistics} e \texttt{importance\_statistics} sono utilizzate per il calcolo delle corrispondenti statistiche campionarie
+
+Per tenere traccia dei tempi di esecuzione dei due metodi sono stati utilizzati i comandi \texttt{tic} e \texttt{toc}, disponibili nella versione base di MATLAB.
+
+\subsection{Versione Ottimizzata}
+Come nel codice relativo al mixture di gaussiane, anche in questo caso è possibile velocizzare le procedure di campionamento e di calcolo dei pesi per la gaussiana inversa sfruttando operazioni vettorizzate. 
+
+Con questo approccio, i metodi \texttt{standard\_method} e \texttt{importance\_method} generano simultaneamente $N$ coppie di radici candidate e selezionano quella appropriata mediante maschere logiche costruite sulla base delle probabilità associate ai due metodi. Nel caso dell’importance sampling, la stessa logica viene utilizzata anche per il calcolo dei pesi, che vengono assegnati in modo coerente alla radice scelta e poi normalizzati.
+
+\lstinputlisting[caption={Versione vettorizzata della funzione \texttt{standard\_method} }, label={lst:IG_stdmtd_vect}, aboveskip=20pt, belowskip=20pt]{code/IG_stdmtd_vect.m}
+
+\lstinputlisting[caption={Versione vettorizzata della funzione \texttt{importance\_method} }, label={lst:IG_impmtd_vect}, aboveskip=20pt, belowskip=20pt]{code/IG_impmtd_vect.m}
+
+\subsection{Accorgimenti per la stabilità numerica}
+
+Il codice riportato presenta due accorgimenti principali che consentono ad esso di funzionare correttamente anche quando il parametro $\lambda$ raggiunge i limiti della precisione doppia di MATLAB (circa $10^{-307}$).
+
+Per prima cosa, le due radici dell'equazione quadratica vengono determinate calcolando per prima quella di valore maggiore, espressa dalla formula:
+\begin{equation}
+y_2 = \mu + \frac{\mu^2 v}{2\lambda} + \frac{\mu}{2\lambda} \sqrt{4 \mu \lambda v + \mu^2 v^2}
+\end{equation}
+Fatto questo, la radice minore viene ricavata indirettamente come $y_1 = \frac{\mu^2}{y_2}$. Questa procedura consente di evitare la sottrazione presente nella forma esplicita della soluzione, che porta facilmente a cancellazione numerica quando $\lambda$ è molto piccolo, visto che coinvolge due termini molto simili.
+
+La seconda ottimizzazione presente nel codice riguarda il calcolo delle probabilità reali di scelta tra le due radici, \texttt{p1\_right} e \texttt{p2\_right}, necessarie per il calcolo dei pesi.
+In particolare, partendo dalla formula della probabilità relativa alla prima radice ($\frac{\mu}{\mu+y_1}$), è possibile ricavare un'espressione esplicita anche per la probabilità di $y_2$, sfruttando la relazione di complementarità tra le due probabilità:
+\begin{equation}
+ 1 - \frac{\mu}{\mu + y_1} = \frac{\mu + y_1 - \mu}{\mu + y_1} = \frac{y_1}{\mu + y_1}    
+\end{equation}
+Questa nuova formulazione permette di evitare la sottrazione presente nella forma originale, che porterebbe a problemi di stabilità numerica per valori molto piccoli di $\lambda$. 
+
+Senza questi accorgimenti, il codice non riesce a spingersi oltre valori di $\lambda$ ben lontani dal limite di precisione di MATLAB, a causa di cancellazione numerica nel calcolo dei pesi. Questo evidenzia come la stabilità numerica sia un tema centrale nelle applicazioni dell'importance sampling, dove piccoli cambiamenti implementativi possono portare differenze sostanziali in termini di affidabilità delle stime.
+
+
+\section{Risultati e Conclusioni}
+
+In questa sezione si analizzano i risultati ottenuti dall'esecuzione del codice in ambiente MATLAB.
+Come discusso in precedenza, al diminuire di $\lambda$ il metodo delle due radici standard tende a selezionare con probabilità sempre maggiore la prima radice, campionando in maniera insufficiente la coda pesante della distribuzione. Nel caso dell’importance sampling, invece, la probabilità di scelta viene fissata a 50\%, in modo da avere una rappresentazione più equilibrata di entrambe le radici.
+
+Per mettere in evidenza questo fenomeno, la tabella \ref{tab:errori_lambda1} riporta gli errori relativi nella stima della media e della deviazione standard ottenuti con il campionamento standard e con l’importance sampling, al diminuire di $\lambda$. 
+
+\input{tables/invgauss_errors1}
+\noindent I dati mostrano chiaramente come il campionamento standard diventi velocemente inaffidabile al diminuire di $\lambda$. Al contrario, l'importance sampling mantiene prestazioni elevate e stabili anche per valori piccoli di $\lambda$, grazie al bilanciamento tra le due radici.
+
+L'unico modo per contrastare il peggioramento delle stime nel metodo standard sarebbe aumentare il numero di campioni, che per questa simulazione era stato fissato a $10^{4}$. Tuttavia, anche aumentando notevolmente il numero di campioni, il metodo standard rimane incapace di gestire valori di $\lambda$ vicini al limite di precisione di MATLAB, come invece avviene con l’importance sampling.
+Inoltre, l'aumento del numero di campioni comporta un ingombro di memoria non trascurabile e tempi di calcolo significativamente più lunghi.
+
+A conferma di quanto detto, la tabella \ref{tab:errori_lambda2} mostra gli errori relativi dei due metodi nella stima della media e della deviazione standard, calcolati su $10^{8}$ campioni.
+\clearpage
+\input{tables/invgauss_errors2}
+\noindent Come evidenziato dai dati, l'aumento del numero di campioni ha permesso al metodo standard di gestire valori più piccoli del parametro $\lambda$, pur restando comunque meno performante rispetto all'importance sampling.
+
+Avendo evidenziato i limiti pratici del campionamento mediante metodo standard, passiamo ora a testare in dettaglio l’importance sampling per valori limite del parametro $\lambda$, utilizzando $10^{4}$ campioni. La tabella \ref{tab:errori_ess} riporta gli errori relativi su media e deviazione standard ottenuti con l’importance sampling, insieme all'ESS, per diversi valori significativi del parametro $\lambda$.
+\input{tables/impsamp_ext}
+
+\noindent Grazie agli accorgimenti implementativi adottati per garantire la stabilità numerica, il codice è in grado di calcolare media e deviazione standard sfruttando appieno la precisione doppia di MATLAB. Come evidenziato in tabella, la media risulta stimabile anche per $\lambda = 10^{-307}$, mentre la deviazione standard è calcolabile fino a $\lambda = 10^{-153}$, poiché il suo calcolo richiede l'elevamento al quadrato delle quantità coinvolte.
+
+Per quanto riguarda l'ESS, il suo valore risulta coerente con la scelta dei pesi e non presenta variazioni improvvise dovute a problemi di stabilità numerica, a testimoniare una gestione robusta dei dati.
+\clearpage
+\noindent In conclusione, l’importance sampling si conferma una tecnica efficace e assolutamente necessaria quando si lavora con distribuzioni fortemente sbilanciate. 
+
+Come evidenziato in questa analisi, infatti, studiare il comportamento della gaussiana inversa per valori di $\lambda$ inferiori a $10^{-13}$ risulta praticamente impossibile con il metodo standard, visto che ottenere stime affidabili richiederebbe un numero di campioni estremamente elevato. Al contrario, l'impiego dell’importance sampling consente di mantenere precisione pressoché costante anche in presenza di valori estremi e senza troppi campioni, grazie alla possibilità di correggere il campionamento sbilanciato tramite i pesi.
+
+
+
+
+
+
+

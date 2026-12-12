@@ -1,0 +1,99 @@
+\chapter{Distribuzione Gaussiana Inversa}
+\label{cap:inverse_gaussian}
+
+\section{Distribuzioni a coda pesante}
+Nel panorama della statistica teorica e applicata, lo studio delle distribuzioni a coda pesante (\textit{heavy-tailed distributions}) risulta centrale per la modellazione di sistemi complessi in cui gli eventi estremi presentano una probabilità di occorrenza non trascurabile. Formalmente, data una distribuzione con funzione di distribuzione cumulativa $F(x)$, questa si definisce a coda pesante se soddisfa la condizione:
+\begin{equation}
+\lim_{x \to \infty} e^{\alpha x} (1 - F(x)) = \infty \quad \forall \alpha > 0
+\end{equation}
+Ciò implica che la distribuzione conserva una massa di probabilità non trascurabile anche per valori estremamente distanti dal valore medio. 
+\par
+Queste distribuzioni emergono in sistemi naturali e sociali governati dall'invarianza di scala e da processi di auto-organizzazione. In tali contesti, gli \textit{outlier} non sono semplici anomalie stocastiche, ma eventi sistemici fondamentali per capire la dinamica del fenomeno.
+
+\section{Definizione e caratteristiche}
+La distribuzione gaussiana inversa, nota anche come distribuzione di Wald, è una distribuzione di probabilità continua e definita per i numeri reali positivi. A differenza della distribuzione normale, la gaussiana inversa presenta una massa di probabilità concentrata in prossimità dell'origine che decade asintoticamente verso destra generando una coda pesante. 
+\par
+\noindent La sua funzione di densità di probabilità (PDF) è definita come:
+\begin{equation}
+f(x; \mu, \lambda) = \sqrt{\frac{\lambda}{2\pi x^3}} e^{-\frac{\lambda(x - \mu)^2}{2\mu^2 x}}, \quad x > 0
+\end{equation}
+Dove $\mu$ è il valore medio mentre $\lambda$ è detto fattore di scala. Quest'ultimo parametro ricoprirà un ruolo centrale nei capitoli successivi, in quanto permette di influenzare forma e dispersione della distribuzione stessa. 
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{img/IG_PDF.pdf}
+    \caption{PDF della distribuzione Gaussiana Inversa al variare di $\mu$ e $\lambda$.}
+    \label{fig:pdf_ig}
+\end{figure}
+\noindent 
+Un'analisi più approfondita del comportamento della distribuzione si ottiene introducendo la funzione di distribuzione cumulativa (CDF), che esprime la probabilità che la variabile aleatoria $X$ assuma valori non superiori ad una data soglia $x$.
+
+La funzione di distribuzione cumulativa associata alla distribuzione gaussiana inversa è definita dall'espressione:
+
+\begin{equation}
+    F(x; \mu, \lambda) = \Phi \left( \sqrt{\frac{\lambda}{x}} \left( \frac{x}{\mu} - 1 \right) \right) + e^{\frac{2\lambda}{\mu}} \Phi \left( -\sqrt{\frac{\lambda}{x}} \left( \frac{x}{\mu} + 1 \right) \right)
+\end{equation}
+\clearpage
+\noindent Dove $\Phi$ è la funzione di distribuzione cumulativa della distribuzione normale, nota come:
+
+\begin{equation}
+    \Phi(x) = \frac{1}{\sqrt{2\pi}} \int_{-\infty}^{x} e^{-\frac{t^2}{2}} dt
+\end{equation}
+
+\noindent Questo integrale non è risolvibile in termini di funzioni elementari, perciò non esiste una formula chiusa che consenta di calcolare analiticamente le probabilità cumulate per la distribuzione normale, e quindi anche per la gaussiana inversa. Tuttavia metodi numerici e approssimazioni permettono di valutare tale funzione in modo pratico nella maggior parte dei casi. 
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{img/IG_CDF.pdf}
+    \caption{CDF della distribuzione Gaussiana Inversa al variare di $\mu$ e $\lambda$.}
+    \label{fig:cdf_ig}
+\end{figure}
+\noindent È possibile calcolare la varianza della distribuzione, indice di dispersione dei dati, attraverso la formula:
+\begin{equation}
+    Var(X) = \frac{\mu^3}{\lambda}
+    \label{eq:varianza_ig}
+\end{equation}
+Come evidenziato in Figura \ref{fig:pdf_ig}, al crescere di $\lambda$ la distribuzione converge verso una normale, mentre per valori ridotti di questo la massa di probabilità si concentra nell'origine e la coda destra si estende notevolmente, facendo crescere la varianza.
+\par
+
+\section{Metodo delle due radici}
+È possibile campionare dalla distribuzione gaussiana inversa sfruttando la relazione esistente tra questa e la distribuzione chi-quadro, senza dover ricorrere all'inversione della funzione di distribuzione cumulativa.
+
+La distribuzione chi-quadro con $k$ gradi di libertà ($\chi^2_k$) è una distribuzione di probabilità continua derivata dalla somma dei quadrati di $k$ variabili aleatorie normali standard, indipendenti e identicamente distribuite (i.i.d.). Formalmente, se $Z_1, \dots, Z_k \sim N(0,1)$, allora:
+\[ Q = \sum_{i=1}^{k} Z_i^2 \sim \chi^2_k \]
+Nel campionamento dalla gaussiana inversa si utilizza il caso con un solo grado di libertà ($k=1$), in cui la distribuzione chi-quadro coincide con il quadrato di una variabile aleatoria normale standard.
+
+% Spiegare anche da dove viene l'equazione?
+Il metodo si basa sulla risoluzione dell'equazione:
+\begin{equation}
+    x = \mu + \frac{\mu^2 v}{2\lambda} \pm \frac{\mu}{2\lambda} \sqrt{4\mu\lambda v + \mu^2 v^2}
+\end{equation}
+Dove $v$ segue una distribuzione chi-quadro con un grado di libertà.
+L'equazione ammette sempre due radici reali e positive, $x_1$ e $x_2$, legate dalla relazione $x_1 x_2 = \mu^2$ e quindi calcolabili come:
+\[ x_1 = \mu + \frac{\mu^2 v}{2\lambda} - \frac{\mu}{2\lambda} \sqrt{4\mu\lambda v + \mu^2 v^2} \]
+\[ x_2 = \frac{\mu^2}{x_1} \]
+Per scegliere tra le due radici si genera un numero casuale $u$ da una distribuzione uniforme $U(0, 1)$ e si determina il valore finale $x$ come:
+\begin{equation}
+    x = 
+    \begin{cases} 
+    x_1 & \text{se } u \leq \dfrac{\mu}{\mu + x_1} \\[15pt]
+    x_2 & \text{altrimenti}
+    \end{cases}
+\end{equation}
+% Mettere link al paper nella bibliografia
+Questo algoritmo, proposto da Michael, Schucany e Haas\cite{michael1976generating}, garantisce che la distribuzione dei valori selezionati ricalchi esattamente una gaussiana inversa con parametri $\mu$ e $\lambda$. 
+
+\subsection{Implementazione MATLAB}
+
+Di seguito è riportata una possibile implementazione del metodo delle due radici per il campionamento da una distribuzione gaussiana inversa con $\mu = 1$ e $\lambda = 3$.
+\lstinputlisting[caption={Codice MATLAB del metodo delle due radici}, label={lst:tworoots}, aboveskip=20pt, belowskip=20pt]{code/tworoots.m}
+
+\section{Proprietà di scala}
+Data una variabile aleatoria $X$ distribuita secondo una gaussiana inversa con parametri $\mu$ e $\lambda$, per ogni costante $c > 0$ vale:
+\begin{equation}
+X \sim \mathrm{IG}(\mu, \lambda) \;\Rightarrow\; cX \sim \mathrm{IG}(c\mu, c\lambda)   
+\end{equation}
+Questa proprietà è stata considerata nelle prime fasi dello sviluppo di questo elaborato come metodo per contrastare problemi di stabilità numerica, ma non ha portato nessun beneficio osservabile.
+
+
+% Sezione su forma ad un parametro ?

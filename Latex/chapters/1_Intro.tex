@@ -1,0 +1,18 @@
+\chapter{Introduzione} 
+Il presente lavoro di tesi è dedicato allo studio della tecnica dell’importance sampling e delle sue principali applicazioni nell'ambito dei metodi Monte Carlo. In particolare, l'attenzione è rivolta all'impiego di tale tecnica per il miglioramento dell'efficienza nella simulazione di distribuzioni di probabilità caratterizzate da forte asimmetria o dalla presenza di eventi rari.
+
+Un focus specifico è posto sull'applicazione dell’importance sampling alla generazione di numeri pseudocasuali secondo una distribuzione gaussiana inversa, caso di particolare interesse per via delle difficoltà che i metodi di campionamento standard incontrano in presenza di parametri estremi. 
+
+
+\section{Struttura dell'elaborato}
+La tesi si sviluppa nei seguenti capitoli:
+
+\begin{itemize}
+    \item Nel Capitolo \ref{cap:importance_sampling} vengono introdotti i metodi Monte Carlo e le basi matematiche della tecnica dell'importance sampling.
+
+    \item Il Capitolo \ref{cap:gaussian_mixture} presenta una prima applicazione dell’importance sampling nel caso di distribuzioni mixture, evidenziando i limiti del campionamento standard e confrontando i risultati tramite simulazioni in MATLAB.
+    
+    \item Il Capitolo \ref{cap:inverse_gaussian} introduce la distribuzione gaussiana inversa, con particolare attenzione alle sue proprietà, al comportamento della coda pesante e ai metodi di campionamento.
+
+    \item Nel Capitolo \ref{cap:IS_invGauss} si applica l’importance sampling alla generazione di campioni da una gaussiana inversa in condizioni estreme, analizzando le prestazioni rispetto ai metodi standard e discutendo i risultati ottenuti.
+\end{itemize}

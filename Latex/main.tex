@@ -1,0 +1,95 @@
+\documentclass[12pt, a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel} 
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{fancyhdr}
+\usepackage[pass]{geometry}
+\usepackage{tocloft}
+
+\usepackage{multirow} % Per tabella
+
+% Per la riga in alto
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\rightmark}
+\rhead{\textbf{\thepage}}
+\fancyfoot{}
+\setlength{\headheight}{16pt} % dava errore con 15, perchè?
+\addtolength{\topmargin}{-2.5pt} 
+
+\fancypagestyle{plain}{ 
+  \fancyfoot{}
+  \fancyhead{}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+
+% Per il codice
+\usepackage{listings}
+\usepackage{xcolor}
+
+\definecolor{codebg}{RGB}{248,248,248}
+\definecolor{codeframe}{RGB}{220,220,220}
+\definecolor{codekeyword}{RGB}{0,92,175}
+\definecolor{codecomment}{RGB}{0,120,80}
+\definecolor{codestring}{RGB}{180,90,0}
+\definecolor{codenumbers}{RGB}{120,120,120}
+\definecolor{codecaption}{RGB}{70,70,70}
+
+\lstset{
+    language=Matlab,
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{codekeyword}\bfseries,
+    commentstyle=\color{codecomment},
+    stringstyle=\color{codestring},
+    numberstyle=\tiny\color{codenumbers},
+    % Per vedere correttamente la tilde
+    literate={~}{{\raisebox{0.5ex}{\texttildelow}}}1, 
+    numbers=left,
+    stepnumber=1,
+    numbersep=6pt,
+    frame=single,
+    rulecolor=\color{codeframe},
+    breaklines=true,
+    breakatwhitespace=false,
+    showstringspaces=false,
+    columns=fullflexible,
+    keepspaces=true,
+    lineskip=-0.5pt,
+    captionpos=b
+}
+
+
+
+\begin{document}
+
+\include{frontespizio} 
+
+% Pagina vuota
+
+% Per fare l'indice piu' bellino
+\cleardoublepage    
+\begingroup
+    \setlength{\cftbeforetoctitleskip}{-1cm} 
+    \tableofcontents
+\endgroup
+\cleardoublepage
+
+\include{chapters/1_Intro}
+\include{chapters/2_ImpSamp}
+\include{chapters/3_GausMix}
+\include{chapters/4_InvGaus}
+\include{chapters/5_IS_InvGaus}
+
+
+% Pagina vuota
+
+\nocite{*}
+\bibliographystyle{plain}
+\bibliography{bibliografia.bib} 
+
+\end{document}

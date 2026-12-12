@@ -1,0 +1,108 @@
+\chapter{Importance Sampling}
+\label{cap:importance_sampling}
+
+\section{Metodi Monte Carlo}
+Il metodo Monte Carlo rappresenta una classe di tecniche numeriche basate sull'impiego di variabili aleatorie per l'approssimazione di quantità che risultano difficilmente trattabili in forma analitica. L'idea alla base consiste nel ricondurre il problema da risolvere, sia esso la valutazione di un integrale o il calcolo di una costante complessa,  alla stima del valore atteso di una distribuzione di probabilità.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{img/MonteCarlo_integral.pdf}
+    \caption{Utilizzo del metodo Monte Carlo per la stima di un integrale.}
+    \label{fig:montecarlo_integral}
+\end{figure}
+
+\noindent Nonostante la semplicità concettuale, i metodi Monte Carlo presentano alcune criticità rilevanti. In particolare, accade frequentemente che la maggior parte dei campioni contribuisca in modo trascurabile alla stima, mentre solo un numero ridotto di questi risulti realmente significativo. Tale squilibrio comporta un'elevata variabilità nella stima e quindi una ridotta efficienza numerica.
+
+\section{Idea Base}
+L’importance sampling è un metodo per la stima di quantità associate a una distribuzione di interesse, basato sull'utilizzo di campioni generati a partire da una distribuzione differente.
+
+Alla base del metodo vi è l'osservazione che, nel calcolo di un valore atteso mediante simulazione, i campioni non contribuiscono in modo uniforme: alcune regioni dello spazio delle probabilità forniscono un contributo significativo alla stima, mentre altre risultano trascurabili. Ne consegue che, campionando direttamente dalla distribuzione di interesse, si ottiene un numero elevato di osservazioni poco informative e solo pochi campioni rilevanti.
+
+L'idea è quindi di modificare la distribuzione da cui si campiona, privilegiando le regioni più rilevanti, e compensare questa modifica attraverso opportuni pesi in modo da preservare il valore stimato.
+\section{Fondamenti Matematici}
+Si consideri una variabile aleatoria $X$ che associa agli eventi elementari dello spazio campione $\Omega$ dei valori appartenenti a un dominio $D \subseteq \mathbb{R}$, denominato \textit{supporto} della variabile. La distribuzione di $X$ è descritta dalla sua funzione di densità di probabilità (PDF), indicata con $f(x)$.
+
+Sia $h: D \to \mathbb{R}$ la funzione che esprime la quantità di interesse in relazione ad $X$. L'obiettivo è trovare il valore atteso $\mathbb{E}_f[h(X)]$, ossia la media dei valori assunti da $h$, pesati in base alla loro densità di probabilità $f(x)$. Tale quantità può essere calcolata come:
+\begin{equation}
+    I = \mathbb{E}_f[h(X)] = \int_{D} h(x) f(x) \, dx
+\end{equation}
+% Parlo dopo delle condizioni che deve rispettare g(x)
+A questo punto si introduce una seconda funzione di densità di probabilità $g(x)$, denominata \textit{proposal distribution}. Moltiplicando e dividendo l'integrale per $g(x)$, questo può essere riscritto come:
+\begin{equation}
+I = \int_{D} h(x) f(x) \frac{g(x)}{g(x)} \, dx = \int_{D} \left( h(x) \frac{f(x)}{g(x)} \right) g(x) \, dx
+\end{equation}
+L'espressione ottenuta ha la forma di un valore atteso calcolato rispetto alla nuova densità $g(x)$. Formalmente:
+\begin{equation}
+I = \mathbb{E}_g \left[ h(X) \frac{f(X)}{g(X)} \right]
+\end{equation}
+Si definisce rapporto di verosimiglianza, o \textit{importance weight}, la quantità:
+\begin{equation}
+w(x) = \frac{f(x)}{g(x)}
+\end{equation}
+Questo rapporto permette di riscrivere il valore atteso della quantità di interesse come un'aspettazione calcolata rispetto alla distribuzione $g(x)$:
+\begin{equation}
+\mathbb{E}_f[h(X)] = \mathbb{E}_g[h(X) w(X)]
+\end{equation}
+
+\subsection{Requisiti della Proposal Distribution}
+Affinché i risultati ottenuti con l'importance sampling siano validi, è necessario che $g(x)$ soddisfi la condizione di \textit{continuità assoluta} rispetto al prodotto $f(x)h(x)$, definita come:
+\begin{equation}
+    g(x) > 0 \quad \forall x \in D : f(x)h(x) \neq 0
+\end{equation}
+Questo requisito, oltre garantire che il rapporto $w(x) = f(x)/g(x)$ sia sempre ben definito, assicura che ogni regione di $D$ dove sia la funzione di interesse $h$ che la densità originale $f$ sono non nulle venga inclusa nel campionamento. 
+
+Se esistesse un sottoinsieme di $D$ tale per cui $f(x)h(x) > 0$ ma $g(x) = 0$, l'informazione contenuta in tale regione andrebbe perduta, introducendo un \textit{bias} nella stima finale.
+
+\subsection{Effective Sample Size (ESS)}
+L'importance sampling perde efficacia quando i pesi $w(x_i)$ risultano molto sbilanciati sui vari campioni. Questa situazione si verifica spesso quando la distribuzione $g(x)$ non segue adeguatamente la distribuzione target $f(x)$, rappresentando in modo insufficiente regioni in cui questa assume valori significativi. 
+
+Le stime ottenute in queste condizioni sono dominate da pochi campioni, quindi piccole variazioni nei campioni estratti possono tradursi in grandi sbalzi nel valore stimato. Come conseguenza, le previsioni risultano instabili e con elevata variabilità nelle diverse simulazioni.
+
+Per misurare questo fenomeno si introduce la \textit{Effective Sample Size} (ESS), definita come:
+\begin{equation}
+\text{ESS} = \frac{\left( \sum_{i=1}^{n} w(x_i) \right)^2}{\sum_{i=1}^{n} w(x_i)^2}
+\end{equation}
+L'ESS fornisce una misura del numero di campioni realmente informativi presenti nella simulazione, tenendo conto della distorsione introdotta dai pesi. 
+
+\noindent Intuitivamente, questa rappresenta il numero di osservazioni generate da $f(x)$ che servirebbero per avere una stima con precisione equivalente a quella ottenuta con importance sampling. In particolare, quando $\text{ESS} \ll n$ la stima risulta poco affidabile, mentre se $\text{ESS} \approx  n$ allora i risultati possono essere considerati validi.
+
+\section{Modifiche nei Momenti Campionari}
+L'introduzione dei pesi dell'importance sampling porta cambiamenti sostanziali nel calcolo della media e della varianza campionaria. 
+
+Preso un insieme di $n$ campioni indipendenti $x_1, x_2, \dots, x_n$ estratti dalla proposal distribution $g(x)$, la stima del valore atteso non è più data dalla semplice media dei valori $x_i$, ma da una media pesata in cui ciascun campione contribuisce in funzione del peso $w(x_i) = \frac{f(x_i)}{g(x_i)}$. La formula per la media campionaria è quindi:\begin{equation}
+\hat{\mu}_{\text{IS}} = \frac{1}{n} \sum_{i=1}^{n} x_i w(x_i)
+\end{equation}
+Similmente, la formula per il calcolo della varianza campionaria è:
+\begin{equation}
+\hat{\sigma}^2_{\text{IS}} = \frac{1}{n-1} \sum_{i=1}^{n} \left( x_i w(x_i) - \hat{\mu}_{\text{IS}} \right)^2
+\end{equation}
+Tale quantità può essere riformulata in modo più vantaggioso dal punto di vista computazionale sfruttando la relazione $\mathrm{Var}(X) = \mathbb{E}[X^2] - \mathbb{E}[X]^2$. Questa coinvolge il momento del secondo ordine $\mathbb{E}[X^2]$, la cui stima con importance sampling è definita come:
+
+\begin{equation}
+\hat{m}_{2,\text{IS}} = \frac{1}{n} \sum_{i=1}^{n} x_i^2 w(x_i)
+\end{equation}
+Con questa modifica la formula per la varianza campionaria diventa:
+\begin{equation}
+\hat{\sigma}^2_{\text{IS}} = \hat{m}_{2,\text{IS}} - \hat{\mu}_{\text{IS}}^2
+\end{equation}
+
+\subsection{Normalizzazione dei pesi}
+Nelle applicazioni dell'Importace sampling in cui la proposal distribution $g(x)$ si discosta molto dalla distribuzione target $f(x)$, risulta utile normalizzare i pesi in modo che questi abbiano somma unitaria. Questo confina i pesi nell'intervallo $[0,1]$, limitando fenomeni di \textit{overflow} o \textit{underflow}. 
+
+\noindent Per fare ciò è sufficiente dividere ciascun peso per la somma di tutti i pesi calcolati, ottenendo i pesi normalizzati $\tilde{w}(x_i)$.
+\begin{equation}
+\tilde{w}(x_i) = \frac{w(x_i)}{\sum_{j=1}^{n} w(x_j)}
+\end{equation}
+Una volta che i pesi sono normalizzati, è possibile calcolare i momenti campionari del primo e secondo ordine come:
+\begin{align}
+\hat{\mu}_{\text{IS}} &= \sum_{i=1}^{n} \tilde{w}(x_i) x_i \\
+\hat{m}_{2,\text{IS}} &= \sum_{i=1}^{n} \tilde{w}(x_i) x_i^2
+\end{align}
+Similmente, la formula per la varianza campionaria diventa:
+\begin{equation}
+\hat{\sigma}^2_{\text{IS}} = \sum_{i=1}^{n} \tilde{w}(x_i) (x_i - \hat{\mu}_{\text{IS}})^2
+\end{equation}
+Infine, l'ESS può essere calcolato come :
+\begin{equation}
+\text{ESS} = \frac{1}{\sum_{i=1}^{n} \tilde{w}(x_i)^2}    
+\end{equation}
+

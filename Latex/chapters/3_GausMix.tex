@@ -1,0 +1,101 @@
+\chapter{Applicazione dell’Importance Sampling a distribuzioni mixture sbilanciate}
+\label{cap:gaussian_mixture}
+
+Questo capitolo presenta una prima applicazione concreta dell'importance sampling, nel contesto di distribuzioni mixture con pesi fortemente sbilanciati. In particolare, si considera il caso di una miscela di due componenti gaussiane, di cui una associata a probabilità estremamente ridotte, per evidenziare le criticità del campionamento standard in presenza di eventi rari.
+
+Dopo aver richiamato brevemente le proprietà delle distribuzioni mixture e delle distribuzioni gaussiane, viene presentata un'implementazione in ambiente MATLAB dello scenario descritto, confrontando i risultati ottenuti con campionamento standard e importance sampling.
+\section{Distribuzioni Mixture}
+Una distribuzione \textit{mixture}, o distribuzione di miscela, è una legge di probabilità ottenuta come combinazione di più distribuzioni, dette componenti, ciascuna associata a un peso. Distribuzioni di questo tipo sono spesso utilizzate per descrivere in modo flessibile fenomeni caratterizzati dalla presenza di più modelli probabilistici diversi, ad esempio in contesti in cui i dati non seguono una distribuzione standard, ma presentano più comportamenti sovrapposti.
+
+Se tutte le componenti del mixture sono distribuzioni continue, allora anche la distribuzione risultante è continua e la sua densità può essere espressa come una combinazione convessa delle densità delle singole componenti. 
+
+
+\noindent Formalmente, dato un insieme finito di funzioni di densità di probabilità $p_1(x), \dots, p_n(x)$, oppure delle corrispondenti funzioni distribuzione cumulative $P_1(x), \dots, P_n(x)$, e dei pesi $w_1, \dots, w_n$ tali che $w_i \geq 0$ e $\sum_{i=1}^n w_i = 1$, una distribuzione di miscela può essere rappresentata esprimendo la CDF $F$ o la PDF $f$ come:
+
+\begin{equation}
+F(x) = \sum_{i=1}^{n} w_i \, P_i(x), \quad
+f(x) = \sum_{i=1}^{n} w_i \, p_i(x)
+\end{equation}
+Una miscela come questa, essendo una somma finita di distribuzioni ad una variabile, è detta \textit{miscela finita univariata}. Nel seguito ci si concentrerà su miscele di questo tipo, trascurando sia il caso con infinite componenti, sia quello multivariato.
+
+
+\subsection{Calcolo dei Momenti}
+È possibile calcolare facilmente i momenti di una distribuzione mixture sfruttando la linearità dell'operatore di aspettazione $\mathbb{E}[\cdot]$, che permette di esprimere media e varianza complessive in funzione dei parametri delle singole componenti.
+
+Prese le variabili aleatorie $X_1, \dots, X_n$ provenienti dalle $n$ distribuzioni componenti e $X$ derivata dalla distribuzione mixture, per ogni funzione $h$ per cui esiste $\mathbb{E}[h(X_i)]$ si ha:
+
+$$
+\begin{aligned}
+\mathbb{E}[h(X)] &= \int_{-\infty}^{\infty} h(x) \sum_{i=1}^{n} w_i p_i(x) \, dx \\
+&= \sum_{i=1}^{n} w_i \int_{-\infty}^{\infty} p_i(x) h(x) \, dx = \sum_{i=1}^{n} w_i \mathbb{E}[h(X_i)].
+\end{aligned}
+$$
+Da tale relazione si deduce che il $j$-esimo momento della distribuzione mixture è semplicemente la media pesata dei $j$-esimi momenti delle componenti. 
+
+Sfruttando il momento del secondo ordine, si può calcolare la varianza come:
+$$
+\begin{aligned}
+\mathbb{E}\left[(X - \mu)^2\right] &= \mathbb{E}[X^2] - \mathbb{E}[X]^2 \quad \\
+&= \left( \sum_{i=1}^{n} w_i \mathbb{E}[X_i^2] \right) - \mu^2 \\
+&= \sum_{i=1}^{n} w_i (\sigma_i^2 + \mu_i^2) - \mu^2 \quad 
+\end{aligned}
+$$
+Dove $\mu_i^2$ e $\sigma_i^2$ sono la media e la varianza delle distribuzioni componenti, mentre $\mu$ è il valore medio del mixture.
+
+\subsection{Mixture di Gaussiane}
+Un caso particolarmente rilevante per questa analisi è rappresentato dalle miscele di gaussiane (\textit{gaussian mixtures}). Tali distribuzioni sono ampiamente utilizzate nel machine learning, soprattutto in problemi di clustering e di modellazione probabilistica dei dati, grazie alla loro capacità di approssimare in modo affidabile distribuzioni complesse, anche multimodali.
+
+Una miscela finita di $n$ gaussiane può essere espressa come:
+\begin{equation}
+f(x) = \sum_{i=1}^{n} w_i \, N(\mu_i, \sigma_i^2)
+\end{equation}
+Dove $N(\mu_i, \sigma_i^2)$ rappresenta la PDF di una distribuzione normale con media $\mu_i$ e varianza $\sigma_i^2$. 
+% Immagine ?
+Per gli scopi di questa analisi ci si concentrerà su miscele costituite da due componenti gaussiane, $N(\mu_1, \sigma^2)$ e $N(\mu_2, \sigma^2)$, con varianza identica ma medie differenti, e pesi $w_1$ e $w_2 = 1 - w_1$. 
+
+Per campionare da tali distribuzioni si estrae un numero casuale $u$ da una distribuzione uniforme $U(0,1)$ e, se $u < w_1$, si genera un campione dalla prima componente, altrimenti si genera un campione dalla seconda componente. È possibile generare un campione da una componente $i$ della miscela a partire da una variabile aleatoria normale standard $Z \sim N(0,1)$, utilizzando la trasformazione lineare: 
+\begin{equation}
+x = \mu_i + \sigma Z
+\end{equation}
+Seguendo questa semplice procedura il campione $x$ appartiene alla distribuzione della componente selezionata e le osservazioni sono complessivamente distribuite secondo la distribuzione mixture.
+
+\section{Implementazione MATLAB}
+\subsection{Ambiente MATLAB}
+Abbreviazione di \textit{MATrix LABoratory}, MATLAB è un ambiente di calcolo ad alte prestazioni prodotto da MathWorks, molto utilizzato in ambito accademico e industriale per l'analisi dei dati e lo sviluppo di algoritmi di simulazione. A differenza dei linguaggi di programmazione tradizionali, MATLAB è ottimizzato per il calcolo matriciale e vettoriale, permettendo di risolvere problemi complessi in modo efficiente.
+
+All'avvio, MATLAB presenta un'interfaccia organizzata in diverse finestre che consentono di gestire script, variabili e comandi in modo interattivo. Tra queste, la \textit{Command Window} permette di inserire ed eseguire comandi, visualizzandone immediatamente i risultati; il \textit{Workspace} mostra le variabili attualmente presenti in memoria e l'\textit{Editor} consente di scrivere, modificare e salvare funzioni e script (file \texttt{.m}).
+
+\subsection{Analisi del Codice}
+L'idea è confrontare l'efficacia del campionamento standard con quella dell’importance sampling nel caso di una distribuzione miscela di gaussiane fortemente sbilanciata. In particolare, si considera una miscela composta da due distribuzioni normali con varianza identica ma medie molto diverse, in cui la seconda componente è associata a una probabilità molto ridotta. 
+
+Il codice genera quindi $N$ campioni seguendo due approcci diversi: nel primo estrae direttamente dalla distribuzione originale, con una conseguente scarsità di campioni dalla componente rara; nel secondo utilizza una \textit{proposal distribution} bilanciata e corregge il bias nel campionamento attraverso i pesi. Successivamente, i campioni raccolti in entrambi i casi sono utilizzati per stimare media e varianza della distribuzione, che vengono poi confrontate con i corrispondenti valori teorici. Nel caso con importance sampling, il calcolo tiene conto dei pesi opportunamente normalizzati e viene calcolato anche l'Effective Sample Size.
+
+\lstinputlisting[caption={Codice MATLAB della simulazione}, label={lst:IS_gaussmix}, aboveskip=20pt, belowskip=20pt]{code/IS_gaussmix.m}
+Nel calcolo dei pesi dell’importance sampling è stata utilizzata la funzione \texttt{normpdf}, che prende in input un punto $x$ e i parametri $\mu$ e $\sigma$ di una distribuzione normale, e restituisce il valore della corrispondente funzione di densità di probabilità valutata in $x$. Questa funzione non è disponibile nella versione base di MATLAB, ma richiede l'installazione del \textit{Statistics and Machine Learning Toolbox}.
+
+\subsection{Versione Ottimizzata}
+Il codice presentato, pur raggiungendo il risultato corretto, può essere ottimizzato in termini di efficienza e complessità computazionale sostituendo il ciclo \texttt{for} con operazioni vettorizzate. 
+
+Attraverso la vettorizzazione, le operazioni di campionamento e calcolo delle densità di probabilità vengono eseguite in un unico passaggio logico, sfruttando routine ottimizzate di MATLAB e massimizzando quindi le prestazioni.
+\lstinputlisting[caption={Vettorizzazione del campionamento e del calcolo dei pesi}, label={lst:IS_gaussmix_vect}, aboveskip=20pt, belowskip=20pt]{code/IS_gaussmix_vect.m}
+
+\section{Risultati}
+Di seguito sono riportati i risultati ottenuti dall'esecuzione del codice in ambiente MATLAB. Le simulazioni sono state condotte mantenendo costante il numero totale di campioni generati e le medie delle due componenti, variando invece i pesi del mixture riducendo progressivamente quello associato alla seconda componente, $w_2$.
+
+Intuitivamente, ci si aspetta che in presenza di pesi relativamente bilanciati i due approcci forniscano prestazioni simili, mentre al crescere dello sbilanciamento tra le componenti le stime ottenute con il metodo standard tendano a diventare progressivamente meno accurate, mentre quelle basate su importance sampling mantengano una qualità pressoché stabile.
+
+Per mettere in evidenza questo fenomeno, senza soffermarsi sui valori puntuali ottenuti con le stime, si considerano i risultati riportati nella tabella seguente, che mostra l'andamento dell'errore relativo per i due approcci, nella stima della media e della varianza al variare del peso della seconda componente.
+
+\input{tables/gaussmix_errors}
+
+\noindent I dati ottenuti sono coerenti con quanto atteso: l'importance sampling offre performance nettamente superiori rispetto al campionamento standard, specialmente quando si analizzano miscele con pesi estremamente sbilanciati. Mentre il metodo standard fallisce nel catturare la seconda componente non appena il suo peso scende sotto la soglia di probabilità legata al numero di campioni ($10^5$), l'importance sampling mantiene un errore relativo basso e pressoché indipendente dai pesi.
+
+Per \(w_2 = 10^{-9}\) si osserva una crescita improvvisa dell'errore nella stima della media, dovuta al fatto che la media teorica \(\mu = w_1 \mu_1 + w_2 \mu_2\) risulta prossima a zero per effetto della quasi esatta compensazione tra i due termini, con \(w_1\mu_1 \approx -1\) e \(w_2\mu_2 = 1\). Come conseguenza, il denominatore dell'errore relativo diventa estremamente piccolo, amplificando in modo significativo anche minime fluttuazioni della stima.
+
+Riducendo ulteriormente il peso la seconda componente diventa progressivamente trascurabile, visto che \(w_2 \mu_2 \approx 0\), e la media teorica tende quindi a \(-1\). In queste condizioni, il metodo standard riesce a stimare la media con un errore contenuto, pur non campionando la seconda componente, poiché il contributo di questa risulta irrilevante.
+
+% aggiungere altro ?
+ 
+ 
+
+
