@@ -13,14 +13,14 @@ Quando $\lambda \ll \mu$, la probabilità $p_2$ diventa estremamente piccola men
 ## Struttura della repository
 
 - `tesi_Bartalucci.pdf`: testo completo della tesi.
-- `Codice/`: implementazioni MATLAB degli esperimenti e dei confronti.
+- `src/`: implementazioni MATLAB degli esperimenti e dei confronti.
   - `IG_sampling_comparison.m`: confronto tra campionamento standard e Importance Sampling sulla Gaussiana Inversa.
   - `IG_sampling_comparison_vectorized.m`: versione vettorizzata del confronto.
   - `imp_sampl_from_very_imbalanced_mix_of_two_gaussians.m`: esempio introduttivo su un mixture fortemente sbilanciato di due gaussiane.
   - `Scaling/`: test su formulazioni con scaling dei parametri.
   - `Utility/`: script di supporto per grafici (PDF, CDF, integrale Monte Carlo).
   - `Altro/`: script di test e analisi aggiuntive (tra cui la ripartizione tra le due radici).
-- `Latex/`: sorgenti LaTeX della tesi (`main.tex`, capitoli, tabelle, immagini e listati).
+- `latex/`: sorgenti LaTeX della tesi (`main.tex`, capitoli, tabelle, immagini e listati).
 
 
 ## Riferimenti principali
